@@ -1,0 +1,29 @@
+start: declaration* dictionary
+
+declaration: value "->" NAME
+array: "{" (value ".")* "}"
+dictionary: "([" [pair ("," pair)* ","?] "])"
+pair: NAME ":" value
+expression: "$" instruction+ "$"
+
+?value: OCTAL       -> octal
+      | STRING      -> string
+      | array
+      | dictionary
+      | expression
+
+?instruction: OCTAL   -> octal
+            | DECIMAL -> decimal
+            | NAME    -> reference
+            | OPERATOR
+
+OCTAL.2: /0[oO][0-7]+(?![a-zA-Z0-9_])/
+DECIMAL: /[0-9]+(?![a-zA-Z0-9_])/
+STRING: /q\([^)]*\)/
+OPERATOR.2: "+" | "-" | "max()"
+NAME: /[a-z]+/
+
+%import common.WS
+%ignore WS
+%ignore /REM(?=[ \t\r\n]|$)[^\r\n]*/
+%ignore /(?s:\/\*.*?\*\/)/
